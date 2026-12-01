@@ -12,7 +12,7 @@ Versione attuale: **v5**. Le note di rilascio dettagliate sono in [LEGGIMI.md](L
 - **Scala dell'interfaccia** da 1.0 a 3.0 (font, icone, dimensioni dei controlli).
 - **Barra del titolo di Windows**, con affiancamento Snap e comandi di sistema.
 - **File → Nuovo in finestre strette**: i pulsanti **Inizia** e **Sfoglia** restano visibili e il resto del pannello scorre.
-- **Stabilità**: correzione dell'errore di ridisegno durante la scrittura nei rami e limite di memoria Java portato a 768 MiB.
+- **Stabilità**: trascinamento dei rami e Taglia/Copia/Incolla (anche con Ctrl+X/C/V) funzionano come nell'originale; correzione dell'errore di ridisegno durante la scrittura nei rami e limite di memoria Java portato a 768 MiB.
 - **Diagnostica dei blocchi**: se l'interfaccia resta ferma per almeno 4 secondi, viene scritto `blocchi-ui.log` accanto al launcher. Il file resta locale e non contiene tasti premuti né il contenuto delle mappe.
 
 ## Requisiti

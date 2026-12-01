@@ -36,6 +36,7 @@ public final class Agent {
             log.println("Mod v5 caricata; Java " + System.getProperty("java.version") + "; scala UI=" + System.getProperty("imindmap.uiScale")
                 + "; heap massimo=" + Runtime.getRuntime().maxMemory() / (1024 * 1024) + " MiB");
         } catch (Exception ignored) { }
+        ContextLoaderFix.start();
         SwingUtilities.invokeLater(() -> {
             KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(Agent::dispatch);
             KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventPostProcessor(Agent::postProcess);
@@ -47,6 +48,7 @@ public final class Agent {
             if (services == null) for (Class<?> c : instrumentation.getAllLoadedClasses())
                 if (c.getName().equals(SERVICE)) { services = c; if (log != null) log.println("Servizi iMindMap rilevati"); break; }
             if (services == null) return;
+            ContextLoaderFix.repairFormat(instrumentation);
             for (Window w : Window.getWindows()) if (w instanceof JFrame && w.isDisplayable()) {
                 try { DesktopFrame.install((JFrame) w); } catch (Exception e) { report(e); }
                 scan(w);
