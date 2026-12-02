@@ -21,7 +21,7 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as jar:
     jar.writestr('META-INF/MANIFEST.MF', (base / 'manifest.mf').read_text().replace('\n', '\r\n'))
     for cls in sorted((classes / 'mod').glob('*.class')):
         # The source build folder must be dedicated to production classes.
-        if cls.name.startswith(('ExportTest', 'AgentBootTest', 'CardRegressionTest', 'DpiProbe')):
+        if cls.name.startswith(('ExportTest', 'AgentBootTest', 'CardRegressionTest', 'DpiProbe', 'LicenseGuardTest', 'InstanceServerTest', 'PrintRedirectTest')):
             continue
         jar.write(cls, cls.relative_to(classes).as_posix())
 print(target)

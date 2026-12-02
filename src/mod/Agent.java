@@ -25,6 +25,7 @@ public final class Agent {
     static JDialog exportDialog;
     static PrintWriter log;
     private static Path stallLog;
+    private static Path instanceFile;
     static final Set<Integer> pressed = new HashSet<Integer>();
 
     public static void premain(String options, Instrumentation inst) {
@@ -32,8 +33,9 @@ public final class Agent {
         try {
             Path base = Paths.get(Agent.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParent();
             stallLog = base.resolve("blocchi-ui.log");
+            instanceFile = base.resolve(InstanceServer.FILE);
             log = new PrintWriter(Files.newBufferedWriter(base.resolve("mod.log")), true);
-            log.println("Mod v5 caricata; Java " + System.getProperty("java.version") + "; scala UI=" + System.getProperty("imindmap.uiScale")
+            log.println("Mod v7 caricata; Java " + System.getProperty("java.version") + "; scala UI=" + System.getProperty("imindmap.uiScale")
                 + "; heap massimo=" + Runtime.getRuntime().maxMemory() / (1024 * 1024) + " MiB");
         } catch (Exception ignored) { }
         ContextLoaderFix.start();
@@ -41,6 +43,7 @@ public final class Agent {
             KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(Agent::dispatch);
             KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventPostProcessor(Agent::postProcess);
             new javax.swing.Timer(1500, e -> tick()).start();
+            WindowFit.install();
         });
     }
     static void tick() {
@@ -48,6 +51,15 @@ public final class Agent {
             if (services == null) for (Class<?> c : instrumentation.getAllLoadedClasses())
                 if (c.getName().equals(SERVICE)) { services = c; if (log != null) log.println("Servizi iMindMap rilevati"); break; }
             if (services == null) return;
+            if (instanceFile != null) {
+                // The application is up: maps sent by a second launcher can now be opened here.
+                Path file = instanceFile;
+                instanceFile = null;
+                try {
+                    new InstanceServer(file, InstanceServer::openWithEntryPoint).start();
+                    if (log != null) log.println("Apertura file da altri avvii attiva");
+                } catch (Exception e) { report(e); }
+            }
             ContextLoaderFix.repairFormat(instrumentation);
             for (Window w : Window.getWindows()) if (w instanceof JFrame && w.isDisplayable()) {
                 try { DesktopFrame.install((JFrame) w); } catch (Exception e) { report(e); }

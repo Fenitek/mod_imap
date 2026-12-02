@@ -16,7 +16,10 @@ public final class UiScaleTransformer implements ClassFileTransformer, Opcodes {
         return name!=null && (name.startsWith("com/thinkbuzan/apollo/ui/") ||
             name.startsWith("com/thinkbuzan/apollo/dialogs/") ||
             name.startsWith("com/thinkbuzan/pascal/guielements/") ||
-            name.startsWith("com/thinkbuzan/gaia/ui/") || name.equals("mod/Agent"));
+            name.startsWith("com/thinkbuzan/gaia/ui/") ||
+            // Print dialog: its fixed sizes (e.g. 150x25 paper box) must grow with the scaled fonts.
+            // The printing *service* (map rendering for paper/PDF) stays excluded.
+            name.startsWith("com/thinkbuzan/gaia/printing/ui/") || name.equals("mod/Agent"));
     }
     public byte[] transform(ClassLoader loader,String name,Class<?> old,ProtectionDomain domain,byte[] bytes){
         if(!accepts(name) || (scale==1 && !(windowsCaption && DesktopFrame.CLASS_NAME.equals(name))))return null;
