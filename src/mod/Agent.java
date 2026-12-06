@@ -49,7 +49,12 @@ public final class Agent {
     static void tick() {
         try {
             if (services == null) for (Class<?> c : instrumentation.getAllLoadedClasses())
-                if (c.getName().equals(SERVICE)) { services = c; if (log != null) log.println("Servizi iMindMap rilevati"); break; }
+                if (c.getName().equals(SERVICE)) {
+                    services = c;
+                    if (log != null) log.println("Servizi iMindMap rilevati");
+                    try { MapCentering.start(services); } catch (Exception e) { report(e); }
+                    break;
+                }
             if (services == null) return;
             if (instanceFile != null) {
                 // The application is up: maps sent by a second launcher can now be opened here.

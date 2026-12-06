@@ -9,6 +9,7 @@ Versione attuale: **v7**. Le note di rilascio dettagliate sono in [LEGGIMI.md](L
 - **Scorciatoie**: **F8** per Pulisci, **Alt+Invio** per Adatta a schermo, **Ctrl+Maiusc+P** per Esporta tutto PDF.
 - **Esporta tutto PDF** (anche dal menu File): esporta le mappe aperte in un unico PDF, nell'ordine scelto, con avanzamento e possibilità di annullare.
 - **Apertura multipla**: **Apri → Computer**, **Ctrl+O** o **Ctrl+Maiusc+O** aprono la finestra di selezione di Windows per scegliere più mappe insieme.
+- **Mappe centrate all'apertura**: aprendo molte mappe insieme, iMindMap a volte le mostrava spostate su un'area vuota (tutto bianco). Ora ogni mappa, la prima volta che diventa visibile e ha finito di caricarsi, viene centrata sull'idea centrale se era fuori posto. Le mappe già spostate a mano non vengono toccate.
 - **Mappe da Esplora risorse**: se la mod è già aperta, avviare di nuovo `Avvia iMindMap Mod.exe` con una o più mappe (doppio clic con *Apri con → Avvia iMindMap Mod.exe*, oppure selezione multipla + Invio) le apre nella finestra esistente invece di mostrare un errore. Senza mappe porta in primo piano la finestra.
 - **Scala dell'interfaccia** da 1.0 a 3.0 (font, icone, dimensioni dei controlli).
 - **Barra del titolo di Windows**, con affiancamento Snap e comandi di sistema.
