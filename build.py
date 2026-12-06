@@ -4,6 +4,7 @@ import argparse
 import subprocess
 import zipfile
 import os
+import struct
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--jdk', type=Path, default=Path(r'C:\Program Files\Java\jdk-23'))
@@ -25,7 +26,65 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as jar:
             continue
         jar.write(cls, cls.relative_to(classes).as_posix())
 print(target)
+
+
+def exe_icon(exe, ico):
+    """Copies the first icon group of a Windows executable into an .ico file (all sizes)."""
+    data = exe.read_bytes()
+    pe = struct.unpack_from('<I', data, 0x3C)[0]
+    sections, optional_size = struct.unpack_from('<H', data, pe + 6)[0], struct.unpack_from('<H', data, pe + 20)[0]
+    optional = pe + 24
+    directories = optional + (96 if struct.unpack_from('<H', data, optional)[0] == 0x10B else 112)
+    root_rva = struct.unpack_from('<I', data, directories + 2 * 8)[0]
+    table = optional + optional_size
+    spans = [struct.unpack_from('<IIII', data, table + 40 * i + 8) for i in range(sections)]
+
+    def offset(rva):
+        for size, address, raw_size, raw in spans:
+            if address <= rva < address + max(size, raw_size):
+                return rva - address + raw
+        raise ValueError('RVA fuori dalle sezioni')
+
+    root = offset(root_rva)
+
+    def entries(directory):
+        named, ids = struct.unpack_from('<HH', data, directory + 12)
+        for i in range(named + ids):
+            name, target = struct.unpack_from('<II', data, directory + 16 + 8 * i)
+            yield name, target
+
+    def first_data(target):
+        while target & 0x80000000:  # descend name and language levels, taking the first entry
+            target = next(entries(root + (target & 0x7FFFFFFF)))[1]
+        rva, size = struct.unpack_from('<II', data, root + target)
+        return data[offset(rva):offset(rva) + size]
+
+    types = dict(entries(root))
+    group = first_data(types[14])  # RT_GROUP_ICON
+    icons = {name: target for name, target in entries(root + (types[3] & 0x7FFFFFFF))}  # RT_ICON
+    count = struct.unpack_from('<H', group, 4)[0]
+    images = []
+    for i in range(count):
+        w, h, colors, reserved, planes, bits, size, ident = struct.unpack_from('<BBBBHHIH', group, 6 + 14 * i)
+        images.append(((w, h, colors, reserved, planes, bits), first_data(icons[ident])))
+    out = bytearray(struct.pack('<HHH', 0, 1, count))
+    position = 6 + 16 * count
+    for header, image in images:
+        out += struct.pack('<BBBBHHII', *header, len(image), position)
+        position += len(image)
+    for _, image in images:
+        out += image
+    ico.write_bytes(bytes(out))
+
+
 csc = Path(os.environ.get('WINDIR', r'C:\Windows')) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-subprocess.run([str(csc), '/nologo', '/target:winexe',
-                '/reference:System.Management.dll', '/reference:System.Windows.Forms.dll',
-                '/out:' + str(base / 'Avvia iMindMap Mod.exe'), str(base / 'src/Launcher.cs')], check=True)
+launcher = [str(csc), '/nologo', '/target:winexe',
+            '/reference:System.Management.dll', '/reference:System.Windows.Forms.dll']
+# The launcher shows iMindMap's own icon, read from the local installation (it is not stored in the repository).
+icon = args.work.resolve() / 'imindmap.ico'
+try:
+    exe_icon(args.java8.parent / 'iMindMap 10.exe', icon)
+    launcher.append('/win32icon:' + str(icon))
+except Exception as error:
+    print('Icona di iMindMap non trovata, launcher senza icona:', error)
+subprocess.run(launcher + ['/out:' + str(base / 'Avvia iMindMap Mod.exe'), str(base / 'src/Launcher.cs')], check=True)
